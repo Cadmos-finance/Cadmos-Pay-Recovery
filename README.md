@@ -11,7 +11,7 @@ This repo contains:
 - `contracts/RecoveryAdapter.sol` — adapter helper (deploy first)
 - `frontend/` — recovery UI source (no backend required)
 - `dist/` — self-contained, content-hashed production build
-- `scripts/` — secret-free unsigned recovery planner
+- `scripts/` — secret-free unsigned recovery planner and offline `v2.` backup decryptor
 
 ---
 
@@ -138,6 +138,21 @@ and requires code at every configured contract address before generating a plan.
 `nextStep.typedData` with a trusted external or hardware wallet, submit only that
 operation, then regenerate before the next step. Any failed RPC, nonce, vault, or token
 read aborts plan generation.
+
+### Decrypt a v2 Encrypted Recovery Backup (Offline)
+
+If you saved a `v2.` encrypted recovery backup during Simple-mode onboarding and have your
+account encryption key, decrypt it offline on a trusted machine:
+
+```bash
+npm run decrypt-backup
+```
+
+The script prompts for the `v2.` backup string and encryption key via stdin (never CLI
+arguments), decrypts locally with AES-256-GCM, verifies the BIP-39 checksum, and outputs
+your signatory address and seed phrase. Import that seed into a standard EVM wallet, then
+use the recovery frontend or script above. The recovery web page never asks for your seed
+phrase or encrypted backup.
 
 ---
 

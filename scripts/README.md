@@ -1,6 +1,7 @@
 # Recovery Scripts
 
 - `generateRecoveryPlan.mjs` — secret-free unsigned recovery planner.
+- `decryptBackup.mjs` — offline CLI decryptor for Cadmos `v2.` encrypted recovery backups.
 - `checkDeployedSecurity.mjs` — post-deployment check of the live security headers.
 - `buildFrontend.mjs` — reproducible frontend bundler.
 
@@ -94,3 +95,20 @@ Run it after every deployment. A passing `npm test` only proves the policy is co
 source; if Cloudflare serves assets without invoking `worker.js`, the unit tests stay
 green while users receive an unhardened page. That failure mode is what this script
 detects.
+
+---
+
+# Offline v2 Backup Decryptor
+
+`decryptBackup.mjs` decrypts a Cadmos `v2.` encrypted recovery backup offline using your
+per-account encryption key and prints the 12-word BIP-39 seed phrase together with its
+derived signatory address.
+
+```bash
+npm run decrypt-backup
+```
+
+- Runs completely offline (no network requests).
+- Supports only `v2.<nonceHex>.<cipherHex>` backups (AES-256-GCM with key `SHA-256("cadmos.recovery.v2/" + encryptionKey)` over 2-character base62 BIP-39 English word indices) and verifies the BIP-39 checksum before printing.
+- Reads inputs from the terminal prompt (or 2 lines on stdin) and refuses secrets on command-line arguments so they do not enter shell history.
+- Keep it CLI-only: `https://recovery.cadmos.dev/` never asks for a seed phrase, private key, or encrypted backup.
